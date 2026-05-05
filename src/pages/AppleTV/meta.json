@@ -1,0 +1,8 @@
+{
+  "search": "https://tv.apple.com/search?term={searchterm}",
+  "urls": {
+    "match": [
+      "*://tv.apple.com/*"
+    ]
+  }
+}

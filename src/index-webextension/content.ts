@@ -1,0 +1,154 @@
+import { SyncPage } from '../pages-sync/syncPage';
+import { PlayerSingleton, shortcutListener } from '../utils/player';
+import { floatClick } from '../floatbutton/extension';
+import { pageInterface } from '../pages/pageInterface';
+
+let lastFocus;
+
+declare let _Page: pageInterface | (() => Promise<pageInterface>);
+
+// @ts-ignore
+if (typeof global.doubleLoad !== 'undefined' && global.doubleLoad) {
+  con.error('Double Execution');
+  throw 'Double Execution';
+}
+// @ts-ignore
+global.doubleLoad = true;
+
+async function main() {
+  if (api.settings.get('userscriptModeButton')) throw 'Userscript mode';
+
+  let pageObject = _Page;
+  if (typeof pageObject === 'function') {
+    pageObject = await pageObject();
+  }
+
+  const page = new SyncPage(window.location.href, pageObject, floatClick);
+  messagePageListener(page);
+  page.init();
+
+  $(window).blur(function () {
+    lastFocus = Date.now();
+  });
+}
+
+const css =
+  'font-size: 40px; padding-bottom: 3px; color: white; text-shadow: -1px -1px #2e51a2, 1px -1px #2e51a2, -1px 1px #2e51a2, 1px 1px #2e51a2, 2px 2px #2e51a2, 3px 3px #2e51a2;';
+console.log('%cTMDBSync', css, `Version: ${api.storage.version()}`);
+
+api.settings.init().then(() => {
+  main();
+});
+
+let timeAddCb;
+function messagePageListener(page) {
+  // @ts-ignore
+  chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
+    if (msg.action === 'TabSyncUrl') {
+      if (Date.now() - lastFocus < 3 * 1000) {
+        con.log('TabSyncUrl Message', page.singleObj.url);
+        sendResponse({
+          url: page.singleObj.url,
+          title: page.singleObj.getTitle(),
+          image: page.singleObj.getImage(),
+        });
+      }
+    }
+    if (msg.action === 'videoTime') {
+      PlayerSingleton.getInstance().setIframeProgress(msg.item, time => {
+        chrome.runtime.sendMessage({
+          name: 'videoTimeSet',
+          time,
+          sender: msg.sender,
+        });
+      });
+      timeAddCb = async function (forward) {
+        chrome.runtime.sendMessage({
+          name: 'videoTimeSet',
+          timeAdd: forward,
+          sender: msg.sender,
+        });
+      };
+    }
+
+    if (msg.action === 'videoTimeSet') {
+      con.log('[Iframe] Set Time', msg);
+      if (typeof page.tempPlayer === 'undefined') {
+        con.error('[Iframe] No player Found');
+        return;
+      }
+      if (typeof msg.time !== 'undefined') {
+        page.tempPlayer.play();
+        page.tempPlayer.currentTime = msg.time;
+        return;
+      }
+      if (typeof msg.timeAdd !== 'undefined') {
+        page.tempPlayer.play();
+        page.tempPlayer.currentTime += msg.timeAdd;
+        return;
+      }
+    }
+    if (msg.action === 'content') {
+      switch (msg.item.action) {
+        case 'nextEpShort':
+          page.openNextEp();
+          break;
+        case 'correctionShort':
+          page.openCorrectionUi();
+          break;
+        case 'syncShort':
+          j.$('#tmdbSyncProgress').addClass('ms-done');
+          j.$('.flash.type-update .sync').click();
+          break;
+        default:
+      }
+    }
+  });
+
+  shortcutListener(shortcut => {
+    con.log('[content] Shortcut', shortcut);
+    switch (shortcut.shortcut) {
+      case 'introSkipFwd':
+        addVideoTime(true);
+        break;
+      case 'introSkipBwd':
+        addVideoTime(false);
+        break;
+      case 'nextEpShort':
+        page.openNextEp();
+        break;
+      case 'correctionShort':
+        page.openCorrectionUi();
+        break;
+      case 'syncShort':
+        j.$('#tmdbSyncProgress').addClass('ms-done');
+        j.$('.flash.type-update .sync').click();
+        break;
+      default:
+    }
+
+    async function addVideoTime(forward: boolean) {
+      if (typeof page.tempPlayer === 'undefined') {
+        if (!timeAddCb) {
+          con.error('[content] No iframe and onsite player found');
+          return;
+        }
+        timeAddCb(forward);
+        return;
+      }
+      let time = parseInt(await api.settings.getAsync('introSkip'));
+      if (!forward) time = 0 - time;
+
+      const totalTime = page.tempPlayer.currentTime + time;
+      if (
+        page.tempPlayer.duration &&
+        page.tempPlayer.duration > 15 &&
+        totalTime > page.tempPlayer.duration - 3
+      ) {
+        page.tempPlayer.currentTime = page.tempPlayer.duration - 3;
+        return;
+      }
+      page.tempPlayer.currentTime = totalTime;
+    }
+  });
+}

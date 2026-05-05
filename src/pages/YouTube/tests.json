@@ -1,0 +1,18 @@
+{
+  "title": "YouTube",
+  "enabled": true,
+  "offline": false,
+  "unreliable": true,
+  "testCases": [
+    {
+      "url": "https://www.youtube.com/watch?v=J7Yvhe5fKmM",
+      "expected": {
+        "sync": true,
+        "title": "Night Of The Living Dead | FULL MOVIE | George A. Romero | Cult Horror Zombies",
+        "identifier": "J7Yvhe5fKmM",
+        "episode": 1,
+        "overviewUrl": "https://www.youtube.com/watch?v=J7Yvhe5fKmM"
+      }
+    }
+  ]
+}

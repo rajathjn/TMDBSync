@@ -1,0 +1,8 @@
+{
+  "search": "https://www.youtube.com/results?search_query={searchterm}",
+  "urls": {
+    "match": [
+      "*://www.youtube.com/*"
+    ]
+  }
+}

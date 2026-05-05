@@ -1,0 +1,14 @@
+{
+  "search": "https://www.amazon.com/s?k={searchterm}&i=instant-video",
+  "urls": {
+    "match": [
+      "*://www.amazon.com/gp/video/*",
+      "*://www.amazon.com/*/dp/*",
+      "*://www.amazon.co.uk/gp/video/*",
+      "*://www.amazon.co.jp/gp/video/*",
+      "*://www.amazon.de/gp/video/*",
+      "*://www.amazon.in/gp/video/*",
+      "*://www.primevideo.com/*"
+    ]
+  }
+}

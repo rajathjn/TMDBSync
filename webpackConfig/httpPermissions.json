@@ -1,0 +1,8 @@
+[
+  "https://api.themoviedb.org/",
+  "https://image.tmdb.org/",
+  "https://www.netflix.com/",
+  "https://discover.hulu.com/",
+  "https://www.primevideo.com/",
+  "https://*.plex.direct/"
+]

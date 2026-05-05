@@ -1,0 +1,9 @@
+{
+  "search": "https://www.hotstar.com/in/search/phrase/{searchterm}",
+  "urls": {
+    "match": [
+      "*://www.hotstar.com/*",
+      "*://www.jiohotstar.com/*"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "search": "https://play.max.com/search?q={searchterm}",
+  "urls": {
+    "match": [
+      "*://play.max.com/*"
+    ]
+  }
+}
